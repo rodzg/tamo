@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bichinho Fantasia • Menu + Gravações • Evolução • Itens • Golpes • Turnos • Árvore</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#0b1220; color:#e9eefc; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 18px; }
+    .grid { display:grid; grid-template-columns: 420px 1fr; gap: 14px; }
+    @media (max-width: 1040px){ .grid{ grid-template-columns:1fr; } }
+    .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; padding: 14px; }
+    .title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .title h1 { font-size: 18px; margin: 0; }
+    .muted { opacity:.82; font-size: 12px; }
+    .tag { font-size: 11px; opacity:.88; padding: 2px 8px; border-radius: 999px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);}
+    .inline { display:flex; gap:8px; align-items:center; flex-wrap: wrap; justify-content:center;}
+    .petBox { display:flex; align-items:center; justify-content:center; height: 220px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.12); }
+    .pet { text-align:center; }
+    .pet .emoji { font-size: 64px; line-height: 1; }
+    .pet .form { font-weight: 900; margin-top: 8px; letter-spacing: .4px; }
+    .bar { height: 10px; background: rgba(255,255,255,0.10); border-radius: 999px; overflow:hidden; }
+    .bar > div { height: 100%; width: 50%; background: rgba(120,200,255,0.9); }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 10px 0; }
+    .row strong { font-size: 13px; }
+    .btns { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 10px; }
+    button, select {
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: #e9eefc;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+    button { cursor:pointer; }
+    button:hover, select:hover { background: rgba(255,255,255,0.12); }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    select { width: 100%; cursor:pointer; }
+    .stats { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+    .pill { padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.10); }
+    .pill b { display:block; font-size: 12px; opacity:.85; }
+    .pill span { font-size: 18px; font-weight: 950; }
+    hr { border:0; border-top:1px solid rgba(255,255,255,0.10); margin:14px 0 }
+    .log { height: 240px; overflow:auto; padding-right: 6px; }
+    .log p { margin: 0 0 8px 0; font-size: 13px; opacity:.94; }
+    input { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border:1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.18); color:#e9eefc; }
+    .smallbtns { display:flex; gap:8px; margin-top: 10px; flex-wrap: wrap; }
+    .list { display:grid; gap: 8px; margin-top: 10px; }
+    .listItem { display:flex; align-items:flex-start; justify-content:space-between; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.10); }
+    .listItem .left { display:flex; flex-direction:column; gap:2px; }
+    .listItem .name { font-weight: 900; }
+    .listItem .desc { font-size: 12px; opacity:.82; }
+    .mini { padding: 8px 10px; border-radius: 10px; font-weight: 900; }
+    .twocol { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px){ .twocol{ grid-template-columns:1fr; } }
+
+    /* ===== Menu ===== */
+    .screen { display:none; }
+    .screen.active { display:block; }
+    .hero { display:flex; align-items:flex-start; justify-content:space-between; gap: 14px; flex-wrap: wrap; }
+    .hero h1 { margin: 0; font-size: 22px; }
+    .hero p { margin: 6px 0 0 0; max-width: 700px; }
+    .slotTop { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .danger { border-color: rgba(255,120,120,0.25); background: rgba(255,120,120,0.10); }
+    .danger:hover { background: rgba(255,120,120,0.16); }
+    .ok { border-color: rgba(120,255,180,0.25); background: rgba(120,255,180,0.10); }
+    .ok:hover { background: rgba(120,255,180,0.16); }
+    .ghost { background: rgba(255,255,255,0.05); }
+    .ghost:hover { background: rgba(255,255,255,0.10); }
+
+    /* ===== Tree modal ===== */
+    .modalBack {
+      position: fixed; inset: 0; display:none;
+      background: rgba(0,0,0,0.55);
+      align-items: center; justify-content: center;
+      padding: 18px; z-index: 999;
+    }
+    .modalBack.show { display:flex; }
+    .modal {
+      width: min(1100px, 98vw);
+      height: min(720px, 92vh);
+      background: rgba(15, 20, 35, 0.98);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      display:flex; flex-direction: column;
+      overflow:hidden;
+    }
+    .modalHead {
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+    }
+    .modalHead h2 { margin: 0; font-size: 16px; }
+    .modalBody {
+      flex:1;
+      overflow:auto;
+      padding: 12px;
+    }
+    .treeGrid {
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .treeNode {
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+    .treeNode .nodeTitle { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap: wrap; }
+    .treeNode .nodeTitle b { font-size: 14px; }
+    .treeNode .children { margin-top: 8px; display:grid; gap: 8px; }
+    .child {
+      border: 1px dashed rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(255,255,255,0.04);
+    }
+    .child .line1 { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+    .child .req { font-size: 12px; opacity:.85; margin-top: 4px; }
+    .kbd { font-size: 11px; padding: 2px 6px; border-radius: 8px; border:1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- ===================== MENU SCREEN ===================== -->
+    <div id="menuScreen" class="screen active">
+      <div class="card">
+        <div class="hero">
+          <div>
+            <h1>🎮 Menu • Bichinho Fantasia</h1>
+            <p class="muted">
+              Aqui você cria um novo jogo ou carrega uma gravação. As gravações ficam no <b>localStorage</b>.
+              Abra a <b>Árvore</b> para ver as rotas e requisitos.
+            </p>
+          </div>
+          <div class="slotTop">
+            <button id="newGameBtn" class="ok">✨ Novo Jogo</button>
+            <button id="openTreeFromMenuBtn" class="ghost">🌳 Ver Árvore</button>
+            <button id="importBtn" class="ghost">⬇️ Importar JSON</button>
+            <button id="exportAllBtn" class="ghost">⬆️ Exportar Tudo</button>
+            <button id="wipeAllBtn" class="danger">🧨 Apagar Tudo</button>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="title">
+          <h1>Gravações</h1>
+          <span class="muted" id="slotsMeta">0 gravações</span>
+        </div>
+
+        <div class="list" id="slotsList"></div>
+
+        <hr>
+
+        <div class="muted">
+          Atalhos:
+          <ul>
+            <li>Abra a árvore: <span class="kbd">🌳 Ver Árvore</span></li>
+            <li>Dentro do jogo, você também tem um botão <span class="kbd">🌳 Árvore</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== GAME SCREEN ===================== -->
+    <div id="gameScreen" class="screen">
+      <div class="grid">
+        <!-- LEFT -->
+        <div class="card">
+          <div class="title">
+            <h1>🐣 Bichinho Fantasia</h1>
+            <span class="tag" id="clockTag">⏱️ 00:00</span>
+          </div>
+          <div class="muted">Evolua por treinos + nível + itens. Classe + Elemento (ex: Arqueiro de Fogo, Paladino das Sombras).</div>
+
+          <div class="petBox">
+            <div class="pet">
+              <div class="emoji" id="petEmoji">🥚</div>
+              <div class="form" id="petForm">OVO</div>
+              <div class="inline" style="margin-top:8px">
+                <span class="tag" id="petNameTag">Nome: Sem nome</span>
+                <span class="tag" id="petAgeTag">Idade: 0d</span>
+                <span class="tag" id="petMoodTag">Humor: 🙂</span>
+                <span class="tag" id="petIdTag">Classe/Elemento: -</span>
+              </div>
+            </div>
+          </div>
+
+          <input id="nameInput" placeholder="Dê um nome e aperte Enter" />
+
+          <div class="btns">
+            <button id="feedBtn">🍎 Alimentar</button>
+            <button id="sleepBtn">😴 Dormir</button>
+            <button id="playBtn">🎲 Brincar</button>
+            <button id="cleanBtn">🧼 Limpar</button>
+
+            <button id="trainStrBtn">🏋️ Treino Força</button>
+            <button id="trainAgiBtn">🏹 Treino Precisão</button>
+            <button id="trainIntBtn">📚 Treino Magia</button>
+            <button id="trainEndBtn">🛡️ Treino Defesa</button>
+          </div>
+
+          <div class="smallbtns">
+            <button id="backToMenuBtn" class="ghost">⬅️ Menu</button>
+            <button id="openTreeFromGameBtn" class="ghost">🌳 Árvore</button>
+            <button id="saveBtn">💾 Salvar</button>
+            <button id="saveAsBtn" class="ghost">📌 Salvar como…</button>
+            <button id="deleteSaveBtn" class="danger">🗑️ Apagar gravação</button>
+            <button id="speedBtn">⚡ Velocidade: x1</button>
+          </div>
+
+          <hr>
+
+          <div class="title">
+            <h1>Inventário</h1>
+            <span class="muted">Itens de evolução e cura</span>
+          </div>
+          <div class="list" id="inventory"></div>
+
+          <hr>
+
+          <div class="title">
+            <h1>Golpes</h1>
+            <span class="muted">Máx. 4 • aprende por nível/forma</span>
+          </div>
+
+          <div class="twocol">
+            <div>
+              <div class="muted">Selecionar golpe (turno):</div>
+              <select id="moveSelect"></select>
+            </div>
+            <div>
+              <div class="muted">Selecionar item (turno):</div>
+              <select id="itemSelect"></select>
+            </div>
+          </div>
+
+          <div class="list" id="moves"></div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="card">
+          <div class="title">
+            <h1>Status</h1>
+            <span class="muted" id="evoHint"></span>
+          </div>
+
+          <div class="row">
+            <strong>🧡 HP</strong>
+            <div class="bar" style="flex:1"><div id="hpBar"></div></div>
+            <span class="tag" id="hpTxt"></span>
+          </div>
+          <div class="row">
+            <strong>🍗 Fome</strong>
+            <div class="bar" style="flex:1"><div id="hungerBar"></div></div>
+            <span class="tag" id="hungerTxt"></span>
+          </div>
+          <div class="row">
+            <strong>⚡ Energia</strong>
+            <div class="bar" style="flex:1"><div id="energyBar"></div></div>
+            <span class="tag" id="energyTxt"></span>
+          </div>
+          <div class="row">
+            <strong>😊 Felicidade</strong>
+            <div class="bar" style="flex:1"><div id="happyBar"></div></div>
+            <span class="tag" id="happyTxt"></span>
+          </div>
+          <div class="row">
+            <strong>🧽 Higiene</strong>
+            <div class="bar" style="flex:1"><div id="cleanBar"></div></div>
+            <span class="tag" id="cleanTxt"></span>
+          </div>
+
+          <div class="stats">
+            <div class="pill"><b>🏋️ Força</b><span id="strTxt">1</span></div>
+            <div class="pill"><b>🏹 Precisão</b><span id="agiTxt">1</span></div>
+            <div class="pill"><b>📚 Magia</b><span id="intTxt">1</span></div>
+            <div class="pill"><b>🛡️ Defesa</b><span id="endTxt">1</span></div>
+            <div class="pill"><b>⭐ Nível</b><span id="lvlTxt">1</span></div>
+            <div class="pill"><b>✨ XP</b><span id="xpTxt">0/10</span></div>
+          </div>
+
+          <hr>
+
+          <div class="title">
+            <h1>Batalha em Turnos</h1>
+            <span class="muted" id="battleState">Fora de combate</span>
+          </div>
+
+          <div class="list" id="battlePanel"></div>
+
+          <div class="smallbtns">
+            <button id="startBattleBtn">⚔️ Procurar Inimigo</button>
+            <button id="attackBtn" disabled>🗡️ Atacar</button>
+            <button id="moveBtn" disabled>✨ Usar Golpe</button>
+            <button id="itemBtn" disabled>🧪 Usar Item</button>
+            <button id="runBtn" disabled>🏃 Fugir</button>
+          </div>
+
+          <hr>
+
+          <div class="title">
+            <h1>Registro</h1>
+            <span class="muted">Treino, itens, golpes e combates</span>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== Tree Modal ===== -->
+  <div id="treeModalBack" class="modalBack" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHead">
+        <div>
+          <h2>🌳 Árvore de Evolução (Classes + Elementos)</h2>
+          <div class="muted">Mostra todas as rotas e o que é preciso para evoluir.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="treeFocusBtn" class="ghost">🎯 Focar no atual</button>
+          <button id="treeCloseBtn" class="danger">✖ Fechar</button>
+        </div>
+      </div>
+      <div class="modalBody">
+        <div id="treeContent" class="treeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ========= Helpers =========
+  const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
+  const now = ()=>new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const $ = (id)=>document.getElementById(id);
+
+  function safeJsonParse(str){ try { return JSON.parse(str); } catch { return null; } }
+  function fmtTime(minutes){
+    const hh = String(Math.floor(minutes/60)%24).padStart(2,"0");
+    const mm = String(minutes%60).padStart(2,"0");
+    return `${hh}:${mm}`;
+  }
+
+  // ========= Storage / Slots =========
+  const STORAGE = {
+    SLOT_PREFIX: "fantasy_save_slot_v2:",
+    INDEX_KEY: "fantasy_save_index_v2",
+    ACTIVE_KEY: "fantasy_save_active_v2",
+  };
+  function loadIndex(){ const idx = safeJsonParse(localStorage.getItem(STORAGE.INDEX_KEY)); return Array.isArray(idx) ? idx : []; }
+  function saveIndex(index){ localStorage.setItem(STORAGE.INDEX_KEY, JSON.stringify(index)); }
+  function slotKey(id){ return STORAGE.SLOT_PREFIX + id; }
+
+  function listSlots(){
+    const idx = loadIndex();
+    const slots = [];
+    for (const id of idx) {
+      const slot = safeJsonParse(localStorage.getItem(slotKey(id)));
+      if (slot && slot.id) slots.push(slot);
+    }
+    const validIds = slots.map(s => s.id);
+    if (validIds.length !== idx.length) saveIndex(validIds);
+    slots.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
+    return slots;
+  }
+  function newId(){ return Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36); }
+  function createSlot(petData, nameOverride=null){
+    const id = newId();
+    const nowMs = Date.now();
+    const slot = { id, name: nameOverride || (petData?.name ? `Gravação • ${petData.name}` : "Nova gravação"), createdAt: nowMs, updatedAt: nowMs, data: petData };
+    localStorage.setItem(slotKey(id), JSON.stringify(slot));
+    const idx = loadIndex(); idx.push(id); saveIndex(idx);
+    return slot;
+  }
+  function updateSlot(id, petData, nameMaybe=null){
+    const slot = safeJsonParse(localStorage.getItem(slotKey(id)));
+    if (!slot) return null;
+    slot.data = petData; slot.updatedAt = Date.now();
+    if (nameMaybe) slot.name = nameMaybe;
+    localStorage.setItem(slotKey(id), JSON.stringify(slot));
+    return slot;
+  }
+  function deleteSlot(id){
+    localStorage.removeItem(slotKey(id));
+    const idx = loadIndex().filter(x => x !== id);
+    saveIndex(idx);
+    if (localStorage.getItem(STORAGE.ACTIVE_KEY) === id) localStorage.removeItem(STORAGE.ACTIVE_KEY);
+  }
+  function setActiveSlot(id){ localStorage.setItem(STORAGE.ACTIVE_KEY, id); }
+  function getActiveSlotId(){ return localStorage.getItem(STORAGE.ACTIVE_KEY); }
+
+  // ========= Elementos / Classes =========
+  const ELEMENTS = ["Fogo","Água","Terra","Ar","Raio","Gelo","Natureza","Luz","Sombra","Arcano","Dragão"];
+  const CLASSES  = ["Guerreiro","Arqueiro","Paladino","Ladino","Mago","Druida","Necromante","Guardião"];
+
+  const EFFECT = {
+    Fogo:{ Natureza:1.25, Gelo:1.25, Água:0.8, Terra:0.8 },
+    Água:{ Fogo:1.25, Terra:1.25, Raio:0.8, Natureza:0.8 },
+    Terra:{ Raio:1.25, Fogo:1.25, Ar:0.8, Natureza:0.8 },
+    Ar:{ Terra:1.25, Natureza:1.25, Raio:0.8, Gelo:0.8 },
+    Raio:{ Água:1.25, Ar:1.25, Terra:0.8, Natureza:0.8 },
+    Gelo:{ Ar:1.25, Natureza:1.25, Fogo:0.8, Água:0.8 },
+    Natureza:{ Água:1.25, Terra:1.25, Fogo:0.8, Gelo:0.8 },
+    Luz:{ Sombra:1.25, Arcano:1.10, Luz:0.85 },
+    Sombra:{ Luz:1.25, Arcano:1.10, Sombra:0.85 },
+    Arcano:{ Dragão:1.25, Luz:0.95, Sombra:0.95 },
+    Dragão:{ Arcano:1.25, Dragão:1.10 }
+  };
+  function eff(attEl, defEl){ return (EFFECT[attEl] && EFFECT[attEl][defEl]) ? EFFECT[attEl][defEl] : 1.0; }
+
+  // ========= Formas =========
+  const FORMS = {
+    EGG:{ name:"OVO", emoji:"🥚", route:"Base" },
+    SPROUT:{ name:"BROTO", emoji:"🌱", route:"Base" },
+    PUP:{ name:"FILHOTE", emoji:"🐾", route:"Base" },
+    ADEPT:{ name:"APRENDIZ", emoji:"🦊", route:"Base" },
+
+    BRUTE:{ name:"BRUTO", emoji:"🦬", route:"Classe" },
+    ROGUE:{ name:"VIGILANTE", emoji:"🦝", route:"Classe" },
+    MYSTIC:{ name:"OCULTISTA", emoji:"🔮", route:"Classe" },
+    SENTINEL:{ name:"BASTIÃO", emoji:"🛡️", route:"Classe" },
+    DRIFTER:{ name:"ERRANTE", emoji:"🧭", route:"Classe" },
+
+    FIRE_ARCHER:{ name:"ARQUEIRO DE FOGO", emoji:"🏹🔥", route:"Final" },
+    STORM_ARCHER:{ name:"ARQUEIRO DO RAIO", emoji:"🏹⚡", route:"Final" },
+    ICE_ARCHER:{ name:"ARQUEIRO DE GELO", emoji:"🏹❄️", route:"Final" },
+
+    SHADOW_PALADIN:{ name:"PALADINO DAS SOMBRAS", emoji:"🛡️🕳️", route:"Final" },
+    HOLY_PALADIN:{ name:"PALADINO DA LUZ", emoji:"🛡️☀️", route:"Final" },
+    DRAGON_KNIGHT:{ name:"CAVALEIRO DRACÔNICO", emoji:"⚔️🐉", route:"Final" },
+
+    NINJA_WIND:{ name:"LADINO DO VENTO", emoji:"🥷💨", route:"Final" },
+    ASSASSIN_SHADOW:{ name:"ASSASSINO SOMBRIO", emoji:"🦂🕳️", route:"Final" },
+    TRICKSTER_ARCANE:{ name:"TRAPACEIRO ARCANO", emoji:"🎭✨", route:"Final" },
+
+    ARCHMAGE_ARCANE:{ name:"ARQUIMAGO ARCANO", emoji:"🧙✨", route:"Final" },
+    NECROMANCER:{ name:"NECROMANTE", emoji:"☠️🕳️", route:"Final" },
+    ELEMENTALIST:{ name:"ELEMENTALISTA", emoji:"🌩️🔥❄️", route:"Final" },
+
+    GOLEM:{ name:"GOLEM", emoji:"🪨", route:"Final" },
+    COLOSSUS:{ name:"COLOSSO", emoji:"🗿", route:"Final" },
+    GUARDIAN:{ name:"GUARDIÃO", emoji:"🐢🛡️", route:"Final" },
+
+    SERAPH:{ name:"SERAFIM", emoji:"😇☀️", route:"Final" },
+
+    // ===== NOVAS FINAIS =====
+    BERSERKER_IGNIS:{ name:"BERSERKER ÍGNEO", emoji:"⚔️🔥", route:"Final" },
+    STORM_MARAUDER:{ name:"MARAUDER DA TEMPESTADE", emoji:"⚔️⚡", route:"Final" },
+    MOUNTAIN_BREAKER:{ name:"QUEBRA-MONTANHAS", emoji:"⚔️🪨", route:"Final" },
+    TIDE_GLADIATOR:{ name:"GLADIADOR DAS MARÉS", emoji:"⚔️💧", route:"Final" },
+
+    TIDE_ARCHER:{ name:"ARQUEIRO DAS MARÉS", emoji:"🏹💧", route:"Final" },
+    WILD_ARCHER:{ name:"ARQUEIRO SILVESTRE", emoji:"🏹🌿", route:"Final" },
+    DAWN_ARCHER:{ name:"ARQUEIRO DA AURORA", emoji:"🏹☀️", route:"Final" },
+    NINJA_FROST:{ name:"NINJA INVERNAL", emoji:"🥷🧊", route:"Final" },
+    MOON_BLADE:{ name:"LÂMINA DA LUA", emoji:"🥷🌙", route:"Final" },
+
+    SOLAR_ORACLE:{ name:"ORÁCULO SOLAR", emoji:"🧙☀️", route:"Final" },
+    FROST_MAGE:{ name:"MAGO DA GEADA", emoji:"🧙❄️", route:"Final" },
+    ARCANE_DRUID:{ name:"DRUIDA ARCANO", emoji:"🌿✨", route:"Final" },
+    DRACOLICH:{ name:"LICH DRACÔNICO", emoji:"☠️🐉", route:"Final" },
+    TIDE_SUMMONER:{ name:"INVOCADOR DAS MARÉS", emoji:"🧙💧", route:"Final" },
+    WIND_MASTER:{ name:"MESTRE DOS VENTOS", emoji:"🧙💨", route:"Final" },
+
+    HOLY_SENTINEL:{ name:"SENTINELA SAGRADA", emoji:"🛡️☀️", route:"Final" },
+    ABYSS_WALL:{ name:"MURALHA ABISSAL", emoji:"🛡️🕳️", route:"Final" },
+    FROST_BASTION:{ name:"BASTIÃO GLACIAL", emoji:"🛡️❄️", route:"Final" },
+    STORM_CONDUCTOR:{ name:"CONDUTOR DA TEMPESTADE", emoji:"🛡️⛈️", route:"Final" },
+
+    DRACONIC_AVATAR:{ name:"AVATAR DRACÔNICO", emoji:"🐉✨", route:"Final" },
+    FOREST_AVATAR:{ name:"AVATAR DA FLORESTA", emoji:"🌿🦌", route:"Final" },
+    TIDE_WANDERER:{ name:"ANDARILHO DAS MARÉS", emoji:"💧🌀", route:"Final" },
+    SKY_WALKER:{ name:"CAMINHANTE DO CÉU", emoji:"💨🧭", route:"Final" },
+    LUNAR_CHERUB:{ name:"QUERUBIM LUNAR", emoji:"🌙😇", route:"Final" },
+  };
+
+  // ========= Itens =========
+  const ITEMS = {
+    SUN_STONE:{ name:"Pedra Solar", emoji:"☀️", type:"evo", desc:"Evoluções de Luz / Aurora / Paladino / Serafim." },
+    ABYSS_SHARD:{ name:"Fragmento Abissal", emoji:"🕳️", type:"evo", desc:"Evoluções das Sombras (Paladino Sombrio, Assassino, Necromante)." },
+    DRAGON_CORE:{ name:"Núcleo Dracônico", emoji:"🐉", type:"evo", desc:"Evolução dracônica (Cavaleiro, Avatar, Lich Dracônico)." },
+    STORM_ORB:{ name:"Orbe da Tempestade", emoji:"⛈️", type:"evo", desc:"Evoluções de Raio/Tempestade (Arqueiro do Raio, Elementalista, Guardião Tempestade)." },
+    ICE_CRYSTAL:{ name:"Cristal de Gelo", emoji:"❄️", type:"evo", desc:"Evoluções de gelo (Arqueiro de Gelo, Ninja Invernal, Bastião Glacial, Mago da Geada)." },
+    ARCANE_RUNE:{ name:"Runa Arcana", emoji:"📜", type:"evo", desc:"Evoluções arcanas (Arquemago, Trapaceiro Arcano)." },
+    GOLEM_HEART:{ name:"Coração de Golem", emoji:"🪨", type:"evo", desc:"Evolução construto (Golem)." },
+
+    TIDE_PEARL:{ name:"Pérola das Marés", emoji:"💧", type:"evo", desc:"Evoluções de Água (Arqueiro/Mago/Guerreiro/Druida)." },
+    VERDANT_SEED:{ name:"Semente Verdejante", emoji:"🌿", type:"evo", desc:"Evoluções de Natureza (Arqueiro Silvestre, Avatares, Druida Arcano)." },
+    ZEPHYR_FEATHER:{ name:"Pena de Zéfiro", emoji:"💨", type:"evo", desc:"Evoluções de Ar (Mestre dos Ventos, Caminhante do Céu)." },
+    EMBER_CORE:{ name:"Núcleo de Brasa", emoji:"🔥", type:"evo", desc:"Evolução Guerreiro/Fogo (Berserker Ígneo)." },
+    GAIA_RELIC:{ name:"Relíquia de Gaia", emoji:"🗺️", type:"evo", desc:"Evolução Guerreiro/Terra (Quebra-Montanhas)." },
+    LUNAR_STONE:{ name:"Pedra Lunar", emoji:"🌙", type:"evo", desc:"Evoluções Lunares (Lâmina da Lua, Querubim Lunar)." },
+
+    POTION:{ name:"Poção", emoji:"🧪", type:"heal", heal:25, desc:"Cura 25 HP." },
+    SUPER_POTION:{ name:"Super Poção", emoji:"💉", type:"heal", heal:45, desc:"Cura 45 HP." },
+  };
+
+  // ========= Golpes =========
+  const MOVES = {
+    STRIKE:{ name:"Golpe", element:"Terra", clazz:null, power:18, cost:7, desc:"Ataque físico básico." },
+    AIM_SHOT:{ name:"Tiro Preciso", element:"Ar", clazz:"Arqueiro", power:18, cost:7, desc:"Treina precisão." },
+    ARCANE_SPARK:{ name:"Faísca Arcana", element:"Arcano", clazz:"Mago", power:18, cost:7, desc:"Treina magia." },
+    GUARD_STANCE:{ name:"Postura de Guarda", element:"Terra", clazz:"Guardião", power:0, cost:6, desc:"Defesa (reduz dano do próximo ataque inimigo)." },
+
+    FIRE_ARROW:{ name:"Flecha Flamejante", element:"Fogo", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro de Fogo." },
+    STORM_SHOT:{ name:"Tiro Trovejante", element:"Raio", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro do Raio." },
+    ICE_ARROW:{ name:"Flecha Glacial", element:"Gelo", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro de Gelo." },
+
+    HOLY_SMITE:{ name:"Golpe Sagrado", element:"Luz", clazz:"Paladino", power:32, cost:12, desc:"Assinatura do Paladino da Luz." },
+    SHADOW_SMITE:{ name:"Golpe Sombrio", element:"Sombra", clazz:"Paladino", power:32, cost:12, desc:"Assinatura do Paladino das Sombras." },
+    DRAGON_BREATH:{ name:"Sopro Dracônico", element:"Dragão", clazz:"Guerreiro", power:34, cost:13, desc:"Assinatura do Cavaleiro Dracônico." },
+
+    WIND_STEP:{ name:"Passo de Vento", element:"Ar", clazz:"Ladino", power:22, cost:9, desc:"Assinatura do Ladino do Vento." },
+    ABYSS_JAB:{ name:"Estocada Abissal", element:"Sombra", clazz:"Ladino", power:30, cost:11, desc:"Assinatura do Assassino Sombrio." },
+    ARCANE_TRICK:{ name:"Truque Arcano", element:"Arcano", clazz:"Ladino", power:26, cost:10, desc:"Assinatura do Trapaceiro Arcano." },
+
+    ARCANE_BLAST:{ name:"Explosão Arcana", element:"Arcano", clazz:"Mago", power:34, cost:13, desc:"Assinatura do Arquemago." },
+    ABYSS_DRAIN:{ name:"Dreno Sombrio", element:"Sombra", clazz:"Necromante", power:30, cost:12, desc:"Assinatura do Necromante (drena e cansa)." },
+    ELEMENT_BURST:{ name:"Ruptura Elemental", element:"Raio", clazz:"Mago", power:32, cost:12, desc:"Assinatura do Elementalista." },
+
+    STONE_SLAM:{ name:"Esmagamento", element:"Terra", clazz:"Guardião", power:30, cost:12, desc:"Assinatura de construtos." },
+    SHELLWALL:{ name:"Muralha", element:"Terra", clazz:"Guardião", power:0, cost:10, desc:"Defesa forte (reduz muito dano do próximo ataque)." },
+
+    SERAPH_RAY:{ name:"Raio Celeste", element:"Luz", clazz:"Paladino", power:36, cost:14, desc:"Assinatura do Serafim." },
+
+    EMBER_RAGE:{ name:"Fúria de Brasa", element:"Fogo", clazz:"Guerreiro", power:34, cost:13, desc:"Assinatura do Berserker Ígneo." },
+    STORM_CLEAVE:{ name:"Corte de Tempestade", element:"Raio", clazz:"Guerreiro", power:33, cost:12, desc:"Assinatura do Marauder da Tempestade." },
+    GAIA_SPLIT:{ name:"Fenda de Gaia", element:"Terra", clazz:"Guerreiro", power:33, cost:12, desc:"Assinatura do Quebra-Montanhas." },
+    TIDE_ARENA:{ name:"Arena das Marés", element:"Água", clazz:"Guerreiro", power:32, cost:12, desc:"Assinatura do Gladiador das Marés." },
+
+    TIDE_ARROW:{ name:"Flecha das Marés", element:"Água", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro das Marés." },
+    THORN_SHOT:{ name:"Disparo Espinheiro", element:"Natureza", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro Silvestre." },
+    AURORA_SHOT:{ name:"Disparo Aurora", element:"Luz", clazz:"Arqueiro", power:30, cost:11, desc:"Assinatura do Arqueiro da Aurora." },
+    MOON_CUT:{ name:"Corte Lunar", element:"Sombra", clazz:"Ladino", power:32, cost:12, desc:"Assinatura do Lâmina da Lua." },
+    FROST_DASH:{ name:"Investida Fria", element:"Gelo", clazz:"Ladino", power:30, cost:11, desc:"Assinatura do Ninja Invernal." },
+
+    SOLAR_VISION:{ name:"Visão Solar", element:"Luz", clazz:"Mago", power:32, cost:12, desc:"Assinatura do Oráculo Solar." },
+    FROST_NOVA:{ name:"Nova de Geada", element:"Gelo", clazz:"Mago", power:32, cost:12, desc:"Assinatura do Mago da Geada." },
+    TIDE_WAVE:{ name:"Onda Invocada", element:"Água", clazz:"Mago", power:32, cost:12, desc:"Assinatura do Invocador das Marés." },
+    WIND_BLADE:{ name:"Lâmina de Vento", element:"Ar", clazz:"Mago", power:32, cost:12, desc:"Assinatura do Mestre dos Ventos." },
+
+    HOLY_WARD:{ name:"Selo Sagrado", element:"Luz", clazz:"Guardião", power:0, cost:10, desc:"Defesa sagrada (reduz muito o próximo dano)." },
+    ABYSS_BULWARK:{ name:"Bastião Abissal", element:"Sombra", clazz:"Guardião", power:0, cost:10, desc:"Defesa sombria (reduz muito o próximo dano)." },
+    ICE_WALL:{ name:"Parede de Gelo", element:"Gelo", clazz:"Guardião", power:0, cost:10, desc:"Defesa glacial (reduz muito o próximo dano)." },
+    STORM_SHIELD:{ name:"Escudo Trovejante", element:"Raio", clazz:"Guardião", power:0, cost:10, desc:"Defesa elétrica (reduz muito o próximo dano)." },
+
+    LUNAR_BEAM:{ name:"Feixe Lunar", element:"Luz", clazz:"Paladino", power:34, cost:13, desc:"Assinatura do Querubim Lunar." },
+  };
+
+  // ========= Learnsets =========
+  const LEARNSETS = {
+    SPROUT:[ { lvl:1, move:"STRIKE" }, { lvl:2, move:"ARCANE_SPARK" } ],
+    PUP:[ { lvl:3, move:"GUARD_STANCE" }, { lvl:4, move:"AIM_SHOT" } ],
+    ADEPT:[ { lvl:3, move:"STRIKE" } ],
+
+    BRUTE:[ { lvl:5, move:"STRIKE" } ],
+    ROGUE:[ { lvl:5, move:"WIND_STEP" } ],
+    MYSTIC:[ { lvl:5, move:"ARCANE_SPARK" } ],
+    SENTINEL:[ { lvl:5, move:"GUARD_STANCE" } ],
+    DRIFTER:[ { lvl:5, move:"ELEMENT_BURST" } ],
+
+    FIRE_ARCHER:[ { lvl:15, move:"FIRE_ARROW" } ],
+    STORM_ARCHER:[ { lvl:15, move:"STORM_SHOT" } ],
+    ICE_ARCHER:[ { lvl:15, move:"ICE_ARROW" } ],
+
+    HOLY_PALADIN:[ { lvl:15, move:"HOLY_SMITE" } ],
+    SHADOW_PALADIN:[ { lvl:15, move:"SHADOW_SMITE" } ],
+    DRAGON_KNIGHT:[ { lvl:15, move:"DRAGON_BREATH" } ],
+
+    NINJA_WIND:[ { lvl:15, move:"WIND_STEP" } ],
+    ASSASSIN_SHADOW:[ { lvl:15, move:"ABYSS_JAB" } ],
+    TRICKSTER_ARCANE:[ { lvl:15, move:"ARCANE_TRICK" } ],
+
+    ARCHMAGE_ARCANE:[ { lvl:15, move:"ARCANE_BLAST" } ],
+    NECROMANCER:[ { lvl:15, move:"ABYSS_DRAIN" } ],
+    ELEMENTALIST:[ { lvl:15, move:"ELEMENT_BURST" } ],
+
+    GOLEM:[ { lvl:15, move:"STONE_SLAM" } ],
+    COLOSSUS:[ { lvl:15, move:"SHELLWALL" } ],
+    GUARDIAN:[ { lvl:15, move:"SHELLWALL" } ],
+
+    SERAPH:[ { lvl:15, move:"SERAPH_RAY" } ],
+
+    BERSERKER_IGNIS:[ { lvl:15, move:"EMBER_RAGE" } ],
+    STORM_MARAUDER:[ { lvl:15, move:"STORM_CLEAVE" } ],
+    MOUNTAIN_BREAKER:[ { lvl:15, move:"GAIA_SPLIT" } ],
+    TIDE_GLADIATOR:[ { lvl:15, move:"TIDE_ARENA" } ],
+
+    TIDE_ARCHER:[ { lvl:15, move:"TIDE_ARROW" } ],
+    WILD_ARCHER:[ { lvl:15, move:"THORN_SHOT" } ],
+    DAWN_ARCHER:[ { lvl:15, move:"AURORA_SHOT" } ],
+    NINJA_FROST:[ { lvl:15, move:"FROST_DASH" } ],
+    MOON_BLADE:[ { lvl:15, move:"MOON_CUT" } ],
+
+    SOLAR_ORACLE:[ { lvl:15, move:"SOLAR_VISION" } ],
+    FROST_MAGE:[ { lvl:15, move:"FROST_NOVA" } ],
+    ARCANE_DRUID:[ { lvl:15, move:"THORN_SHOT" } ],
+    DRACOLICH:[ { lvl:15, move:"ABYSS_DRAIN" } ],
+    TIDE_SUMMONER:[ { lvl:15, move:"TIDE_WAVE" } ],
+    WIND_MASTER:[ { lvl:15, move:"WIND_BLADE" } ],
+
+    HOLY_SENTINEL:[ { lvl:15, move:"HOLY_WARD" } ],
+    ABYSS_WALL:[ { lvl:15, move:"ABYSS_BULWARK" } ],
+    FROST_BASTION:[ { lvl:15, move:"ICE_WALL" } ],
+    STORM_CONDUCTOR:[ { lvl:15, move:"STORM_SHIELD" } ],
+
+    DRACONIC_AVATAR:[ { lvl:15, move:"DRAGON_BREATH" } ],
+    FOREST_AVATAR:[ { lvl:15, move:"THORN_SHOT" } ],
+    TIDE_WANDERER:[ { lvl:15, move:"TIDE_WAVE" } ],
+    SKY_WALKER:[ { lvl:15, move:"WIND_STEP" } ],
+    LUNAR_CHERUB:[ { lvl:15, move:"LUNAR_BEAM" } ],
+  };
+
+  // ========= Evolução =========
+  function hourOfDay(){ return Math.floor(pet.minutes / 60) % 24; }
+  function isNight(){ const h = hourOfDay(); return (h >= 18 || h < 6); }
+
+  function dominantKey(){
+    const arr = [
+      ["str", pet.str],
+      ["agi", pet.agi],
+      ["intel", pet.intel],
+      ["end", pet.end],
+    ].sort((a,b)=>b[1]-a[1]);
+    return { key: arr[0][0], diff: arr[0][1]-arr[1][1] };
+  }
+  function closeStats(th=2){
+    const vals = [pet.str, pet.agi, pet.intel, pet.end].sort((a,b)=>a-b);
+    return (vals[3]-vals[0]) <= th;
+  }
+
+  // ======= ALTERAÇÕES (OPÇÃO B) =======
+  // - OVO -> BROTO em 1 minuto
+  // - BROTO -> FILHOTE no nível 2
+  // - FILHOTE -> APRENDIZ no nível 3
+  // - APRENDIZ -> CLASSE no nível 5
+  // - Treinos pra virar classe: 4 (antes 8)
+  // - Total treinos do Errante: 6 (antes 12)
+
+  const REQ = {
+    hatch: "Tempo ≥ 1 minuto",
+    lvl2: "Nível ≥ 2",
+    lvl3: "Nível ≥ 3",
+    class_str: "Nível ≥ 5 • Força dominante • Treino Força ≥ 4 • Diferença ≥ 3",
+    class_agi: "Nível ≥ 5 • Precisão dominante • Treino Precisão ≥ 4 • Diferença ≥ 3",
+    class_int: "Nível ≥ 5 • Magia dominante • Treino Magia ≥ 4 • Diferença ≥ 3",
+    class_end: "Nível ≥ 5 • Defesa dominante • Treino Defesa ≥ 4 • Diferença ≥ 3",
+    class_bal: "Nível ≥ 5 • Stats equilibrados (dif ≤ 2) • Treinos totais ≥ 6",
+  };
+
+  const EVOLUTIONS = {
+    EGG: [
+      { to:"SPROUT", when:()=>pet.minutes>=1, priority:10, reqText: REQ.hatch },
+    ],
+    SPROUT: [
+      { to:"PUP", when:()=>pet.level>=2, priority:10, reqText: REQ.lvl2 },
+    ],
+    PUP: [
+      { to:"ADEPT", when:()=>pet.level>=3, priority:10, reqText: REQ.lvl3 },
+    ],
+
+    ADEPT: [
+      { to:"BRUTE",    when:()=>pet.level>=5 && dominantKey().key==="str"   && pet.trainCounts.str>=4   && dominantKey().diff>=3, priority:10, reqText: REQ.class_str },
+      { to:"ROGUE",    when:()=>pet.level>=5 && dominantKey().key==="agi"   && pet.trainCounts.agi>=4   && dominantKey().diff>=3, priority:10, reqText: REQ.class_agi },
+      { to:"MYSTIC",   when:()=>pet.level>=5 && dominantKey().key==="intel" && pet.trainCounts.intel>=4 && dominantKey().diff>=3, priority:10, reqText: REQ.class_int },
+      { to:"SENTINEL", when:()=>pet.level>=5 && dominantKey().key==="end"   && pet.trainCounts.end>=4   && dominantKey().diff>=3, priority:10, reqText: REQ.class_end },
+      { to:"DRIFTER",  when:()=>pet.level>=5 && closeStats(2) && pet.totalTrains>=6, priority:9, reqText: REQ.class_bal },
+    ],
+
+    BRUTE: [
+      { to:"DRAGON_KNIGHT", usedItem:"DRAGON_CORE", when:()=>pet.level>=15 && pet.str>=25, priority:12, reqText:"Nível ≥ 15 • Força ≥ 25 • Item: Núcleo Dracônico" },
+      { to:"HOLY_PALADIN",  usedItem:"SUN_STONE",   when:()=>pet.level>=15 && pet.end>=22 && pet.happiness>=65, priority:11, reqText:"Nível ≥ 15 • Defesa ≥ 22 • Felicidade ≥ 65 • Item: Pedra Solar" },
+      { to:"SHADOW_PALADIN",usedItem:"ABYSS_SHARD", when:()=>pet.level>=15 && pet.end>=22 && (isNight() || pet.cleanliness<=45), priority:11, reqText:"Nível ≥ 15 • Defesa ≥ 22 • Noite OU Higiene ≤ 45 • Item: Fragmento Abissal" },
+
+      { to:"BERSERKER_IGNIS", usedItem:"EMBER_CORE", when:()=>pet.level>=15 && pet.str>=25, priority:12, reqText:"Nível ≥ 15 • Força ≥ 25 • Item: Núcleo de Brasa" },
+      { to:"STORM_MARAUDER", usedItem:"STORM_ORB", when:()=>pet.level>=15 && pet.str>=24, priority:11, reqText:"Nível ≥ 15 • Força ≥ 24 • Item: Orbe da Tempestade" },
+      { to:"MOUNTAIN_BREAKER", usedItem:"GAIA_RELIC", when:()=>pet.level>=15 && pet.str>=24 && pet.end>=20, priority:11, reqText:"Nível ≥ 15 • Força ≥ 24 • Defesa ≥ 20 • Item: Relíquia de Gaia" },
+      { to:"TIDE_GLADIATOR", usedItem:"TIDE_PEARL", when:()=>pet.level>=15 && pet.str>=22 && pet.happiness>=60, priority:10, reqText:"Nível ≥ 15 • Força ≥ 22 • Felicidade ≥ 60 • Item: Pérola das Marés" },
+    ],
+
+    ROGUE: [
+      { to:"FIRE_ARCHER",   usedItem:"SUN_STONE",   when:()=>pet.level>=15 && pet.agi>=25 && pet.lastTrainKind==="agi", priority:12, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Último treino: Precisão • Item: Pedra Solar" },
+      { to:"STORM_ARCHER",  usedItem:"STORM_ORB",   when:()=>pet.level>=15 && pet.agi>=25, priority:12, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Item: Orbe da Tempestade" },
+      { to:"ICE_ARCHER",    usedItem:"ICE_CRYSTAL", when:()=>pet.level>=15 && pet.agi>=25, priority:12, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Item: Cristal de Gelo" },
+      { to:"ASSASSIN_SHADOW", usedItem:"ABYSS_SHARD", when:()=>pet.level>=15 && pet.agi>=25 && isNight(), priority:11, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Noite • Item: Fragmento Abissal" },
+      { to:"TRICKSTER_ARCANE", usedItem:"ARCANE_RUNE", when:()=>pet.level>=15 && pet.agi>=22, priority:10, reqText:"Nível ≥ 15 • Precisão ≥ 22 • Item: Runa Arcana" },
+      { to:"NINJA_WIND", when:()=>pet.level>=15 && pet.agi>=25 && pet.streak>=4 && pet.lastTrainKind==="agi", priority:9, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Streak ≥ 4 (treinos seguidos) • Último treino: Precisão" },
+
+      { to:"TIDE_ARCHER", usedItem:"TIDE_PEARL", when:()=>pet.level>=15 && pet.agi>=25, priority:12, reqText:"Nível ≥ 15 • Precisão ≥ 25 • Item: Pérola das Marés" },
+      { to:"WILD_ARCHER", usedItem:"VERDANT_SEED", when:()=>pet.level>=15 && pet.agi>=24, priority:11, reqText:"Nível ≥ 15 • Precisão ≥ 24 • Item: Semente Verdejante" },
+      { to:"DAWN_ARCHER", usedItem:"SUN_STONE", when:()=>pet.level>=15 && pet.agi>=24 && pet.happiness>=70, priority:11, reqText:"Nível ≥ 15 • Precisão ≥ 24 • Felicidade ≥ 70 • Item: Pedra Solar" },
+      { to:"NINJA_FROST", usedItem:"ICE_CRYSTAL", when:()=>pet.level>=15 && pet.agi>=24 && (isNight() || pet.cleanliness<=45), priority:10, reqText:"Nível ≥ 15 • Precisão ≥ 24 • Noite OU Higiene ≤ 45 • Item: Cristal de Gelo" },
+      { to:"MOON_BLADE", usedItem:"LUNAR_STONE", when:()=>pet.level>=15 && pet.agi>=24 && pet.cleanliness>=65, priority:10, reqText:"Nível ≥ 15 • Precisão ≥ 24 • Higiene ≥ 65 • Item: Pedra Lunar" },
+    ],
+
+    MYSTIC: [
+      { to:"ARCHMAGE_ARCANE", usedItem:"ARCANE_RUNE", when:()=>pet.level>=15 && pet.intel>=25, priority:12, reqText:"Nível ≥ 15 • Magia ≥ 25 • Item: Runa Arcana" },
+      { to:"NECROMANCER",     usedItem:"ABYSS_SHARD", when:()=>pet.level>=15 && pet.intel>=25 && pet.cleanliness<=45, priority:12, reqText:"Nível ≥ 15 • Magia ≥ 25 • Higiene ≤ 45 • Item: Fragmento Abissal" },
+      { to:"ELEMENTALIST",    usedItem:"STORM_ORB",   when:()=>pet.level>=15 && pet.intel>=23, priority:11, reqText:"Nível ≥ 15 • Magia ≥ 23 • Item: Orbe da Tempestade" },
+
+      { to:"SOLAR_ORACLE", usedItem:"SUN_STONE", when:()=>pet.level>=15 && pet.intel>=24 && pet.happiness>=70, priority:11, reqText:"Nível ≥ 15 • Magia ≥ 24 • Felicidade ≥ 70 • Item: Pedra Solar" },
+      { to:"FROST_MAGE", usedItem:"ICE_CRYSTAL", when:()=>pet.level>=15 && pet.intel>=24, priority:11, reqText:"Nível ≥ 15 • Magia ≥ 24 • Item: Cristal de Gelo" },
+      { to:"ARCANE_DRUID", usedItem:"VERDANT_SEED", when:()=>pet.level>=15 && pet.intel>=22 && pet.end>=18, priority:10, reqText:"Nível ≥ 15 • Magia ≥ 22 • Defesa ≥ 18 • Item: Semente Verdejante" },
+      { to:"DRACOLICH", usedItem:"DRAGON_CORE", when:()=>pet.level>=15 && pet.intel>=25 && pet.cleanliness<=45, priority:13, reqText:"Nível ≥ 15 • Magia ≥ 25 • Higiene ≤ 45 • Itens: Núcleo Dracônico + Fragmento Abissal", extraItems:["ABYSS_SHARD"] },
+      { to:"TIDE_SUMMONER", usedItem:"TIDE_PEARL", when:()=>pet.level>=15 && pet.intel>=23, priority:10, reqText:"Nível ≥ 15 • Magia ≥ 23 • Item: Pérola das Marés" },
+      { to:"WIND_MASTER", usedItem:"ZEPHYR_FEATHER", when:()=>pet.level>=15 && pet.intel>=23, priority:10, reqText:"Nível ≥ 15 • Magia ≥ 23 • Item: Pena de Zéfiro" },
+    ],
+
+    SENTINEL: [
+      { to:"GOLEM",    usedItem:"GOLEM_HEART", when:()=>pet.level>=15 && pet.end>=25, priority:12, reqText:"Nível ≥ 15 • Defesa ≥ 25 • Item: Coração de Golem" },
+      { to:"COLOSSUS", when:()=>pet.level>=15 && pet.end>=25 && pet.str>=18, priority:11, reqText:"Nível ≥ 15 • Defesa ≥ 25 • Força ≥ 18" },
+      { to:"GUARDIAN", when:()=>pet.level>=15 && pet.cleanliness>=70, priority:10, reqText:"Nível ≥ 15 • Higiene ≥ 70" },
+
+      { to:"HOLY_SENTINEL", usedItem:"SUN_STONE", when:()=>pet.level>=15 && pet.end>=24 && pet.cleanliness>=65, priority:11, reqText:"Nível ≥ 15 • Defesa ≥ 24 • Higiene ≥ 65 • Item: Pedra Solar" },
+      { to:"ABYSS_WALL", usedItem:"ABYSS_SHARD", when:()=>pet.level>=15 && pet.end>=24 && isNight(), priority:11, reqText:"Nível ≥ 15 • Defesa ≥ 24 • Noite • Item: Fragmento Abissal" },
+      { to:"FROST_BASTION", usedItem:"ICE_CRYSTAL", when:()=>pet.level>=15 && pet.end>=24, priority:10, reqText:"Nível ≥ 15 • Defesa ≥ 24 • Item: Cristal de Gelo" },
+      { to:"STORM_CONDUCTOR", usedItem:"STORM_ORB", when:()=>pet.level>=15 && pet.end>=23, priority:10, reqText:"Nível ≥ 15 • Defesa ≥ 23 • Item: Orbe da Tempestade" },
+    ],
+
+    DRIFTER: [
+      { to:"SERAPH", usedItem:"SUN_STONE", when:()=>pet.level>=15 && pet.happiness>=75 && closeStats(4), priority:12, reqText:"Nível ≥ 15 • Felicidade ≥ 75 • Stats equilibrados (dif ≤ 4) • Item: Pedra Solar" },
+
+      { to:"DRACONIC_AVATAR", usedItem:"DRAGON_CORE", when:()=>pet.level>=15 && closeStats(4), priority:12, reqText:"Nível ≥ 15 • Stats equilibrados (dif ≤ 4) • Item: Núcleo Dracônico" },
+      { to:"FOREST_AVATAR", usedItem:"VERDANT_SEED", when:()=>pet.level>=15 && pet.happiness>=70 && pet.cleanliness>=60, priority:11, reqText:"Nível ≥ 15 • Felicidade ≥ 70 • Higiene ≥ 60 • Item: Semente Verdejante" },
+      { to:"TIDE_WANDERER", usedItem:"TIDE_PEARL", when:()=>pet.level>=15 && closeStats(4), priority:11, reqText:"Nível ≥ 15 • Stats equilibrados (dif ≤ 4) • Item: Pérola das Marés" },
+      { to:"SKY_WALKER", usedItem:"ZEPHYR_FEATHER", when:()=>pet.level>=15 && pet.energy>=70 && pet.happiness>=60, priority:10, reqText:"Nível ≥ 15 • Energia ≥ 70 • Felicidade ≥ 60 • Item: Pena de Zéfiro" },
+      { to:"LUNAR_CHERUB", usedItem:"LUNAR_STONE", when:()=>pet.level>=15 && pet.happiness>=75 && isNight(), priority:12, reqText:"Nível ≥ 15 • Felicidade ≥ 75 • Noite • Item: Pedra Lunar" },
+    ],
+  };
+
+  // ========= Identidade (classe/elemento) =========
+  function applyIdentityFromForm(form){
+    const map = {
+      EGG:{ clazz:"Guerreiro", element:"Arcano" },
+      SPROUT:{ clazz:"Druida", element:"Natureza" },
+      PUP:{ clazz:"Guerreiro", element:"Terra" },
+      ADEPT:{ clazz:"Guerreiro", element:"Arcano" },
+
+      BRUTE:{ clazz:"Guerreiro", element:"Terra" },
+      ROGUE:{ clazz:"Arqueiro", element:"Ar" },
+      MYSTIC:{ clazz:"Mago", element:"Arcano" },
+      SENTINEL:{ clazz:"Guardião", element:"Terra" },
+      DRIFTER:{ clazz:"Druida", element:"Natureza" },
+
+      FIRE_ARCHER:{ clazz:"Arqueiro", element:"Fogo" },
+      STORM_ARCHER:{ clazz:"Arqueiro", element:"Raio" },
+      ICE_ARCHER:{ clazz:"Arqueiro", element:"Gelo" },
+
+      HOLY_PALADIN:{ clazz:"Paladino", element:"Luz" },
+      SHADOW_PALADIN:{ clazz:"Paladino", element:"Sombra" },
+      DRAGON_KNIGHT:{ clazz:"Guerreiro", element:"Dragão" },
+
+      NINJA_WIND:{ clazz:"Ladino", element:"Ar" },
+      ASSASSIN_SHADOW:{ clazz:"Ladino", element:"Sombra" },
+      TRICKSTER_ARCANE:{ clazz:"Ladino", element:"Arcano" },
+
+      ARCHMAGE_ARCANE:{ clazz:"Mago", element:"Arcano" },
+      NECROMANCER:{ clazz:"Necromante", element:"Sombra" },
+      ELEMENTALIST:{ clazz:"Mago", element:"Raio" },
+
+      GOLEM:{ clazz:"Guardião", element:"Terra" },
+      COLOSSUS:{ clazz:"Guardião", element:"Terra" },
+      GUARDIAN:{ clazz:"Guardião", element:"Terra" },
+
+      SERAPH:{ clazz:"Paladino", element:"Luz" },
+
+      BERSERKER_IGNIS:{ clazz:"Guerreiro", element:"Fogo" },
+      STORM_MARAUDER:{ clazz:"Guerreiro", element:"Raio" },
+      MOUNTAIN_BREAKER:{ clazz:"Guerreiro", element:"Terra" },
+      TIDE_GLADIATOR:{ clazz:"Guerreiro", element:"Água" },
+
+      TIDE_ARCHER:{ clazz:"Arqueiro", element:"Água" },
+      WILD_ARCHER:{ clazz:"Arqueiro", element:"Natureza" },
+      DAWN_ARCHER:{ clazz:"Arqueiro", element:"Luz" },
+
+      NINJA_FROST:{ clazz:"Ladino", element:"Gelo" },
+      MOON_BLADE:{ clazz:"Ladino", element:"Sombra" },
+
+      SOLAR_ORACLE:{ clazz:"Mago", element:"Luz" },
+      FROST_MAGE:{ clazz:"Mago", element:"Gelo" },
+      ARCANE_DRUID:{ clazz:"Druida", element:"Natureza" },
+      DRACOLICH:{ clazz:"Necromante", element:"Dragão" },
+      TIDE_SUMMONER:{ clazz:"Mago", element:"Água" },
+      WIND_MASTER:{ clazz:"Mago", element:"Ar" },
+
+      HOLY_SENTINEL:{ clazz:"Guardião", element:"Luz" },
+      ABYSS_WALL:{ clazz:"Guardião", element:"Sombra" },
+      FROST_BASTION:{ clazz:"Guardião", element:"Gelo" },
+      STORM_CONDUCTOR:{ clazz:"Guardião", element:"Raio" },
+
+      DRACONIC_AVATAR:{ clazz:"Guerreiro", element:"Dragão" },
+      FOREST_AVATAR:{ clazz:"Druida", element:"Natureza" },
+      TIDE_WANDERER:{ clazz:"Druida", element:"Água" },
+      SKY_WALKER:{ clazz:"Ladino", element:"Ar" },
+      LUNAR_CHERUB:{ clazz:"Paladino", element:"Luz" },
+    };
+    if (map[form]) { pet.clazz = map[form].clazz; pet.element = map[form].element; }
+  }
+
+  // ========= Estado do jogo =========
+  const defaultPet = () => ({
+    name:"Sem nome",
+    form:"EGG",
+    days:0,
+    minutes:0,
+    alive:true,
+
+    hunger:15,
+    energy:80,
+    happiness:70,
+    cleanliness:80,
+
+    str:1, agi:1, intel:1, end:1,
+
+    level:1,
+    xp:0,
+    xpNeed:10,
+
+    sleeping:false,
+
+    clazz:"Guerreiro",
+    element:"Arcano",
+    hpMax:60,
+    hp:60,
+    guardNext:0,
+
+    moves:[],
+    inventory:{ POTION: 2 },
+
+    trainCounts:{ str:0, agi:0, intel:0, end:0 },
+    lastTrainKind:null,
+    streak:0,
+    totalTrains:0,
+
+    pendingItem:null,
+  });
+
+  function deepMerge(base, data){
+    const out = structuredClone(base);
+    for (const k in data){
+      if (data[k] && typeof data[k]==="object" && !Array.isArray(data[k]) && out[k] && typeof out[k]==="object" && !Array.isArray(out[k])) out[k] = { ...out[k], ...data[k] };
+      else out[k] = data[k];
+    }
+    if (!out.trainCounts) out.trainCounts = { str:0,agi:0,intel:0,end:0 };
+    if (!out.inventory) out.inventory = {};
+    if (!out.moves) out.moves = [];
+    return out;
+  }
+
+  let activeSlotId = getActiveSlotId();
+  let pet = defaultPet();
+  let speed = 1;
+
+  // ========= Screens =========
+  const menuScreen = $("menuScreen");
+  const gameScreen = $("gameScreen");
+  function showMenu(){ menuScreen.classList.add("active"); gameScreen.classList.remove("active"); renderSlots(); }
+  function showGame(){ menuScreen.classList.remove("active"); gameScreen.classList.add("active"); checkLearnset(); updateUI(); }
+
+  // ========= Log =========
+  const logEl = $("log");
+  function log(msg){
+    const p = document.createElement("p");
+    p.textContent = `[${now()}] ${msg}`;
+    logEl.prepend(p);
+  }
+
+  // ========= UI helpers =========
+  function moodEmoji(){
+    if (!pet.alive) return "💀";
+    const bad = (pet.hunger>80) + (pet.energy<15) + (pet.happiness<20) + (pet.cleanliness<20);
+    if (bad >= 3) return "😫";
+    if (pet.happiness > 75 && pet.hunger < 40) return "😄";
+    if (pet.happiness < 35) return "😕";
+    return "🙂";
+  }
+  function setBar(id, val){ $(id).style.width = `${clamp(val,0,100)}%`; }
+  function formData(){ return FORMS[pet.form] || FORMS.EGG; }
+
+  function evolutionHint(){
+    if (!pet.alive) return "Morreu. Crie um novo jogo no menu.";
+    if (pet.form==="EGG") return "Choca em 1 minuto.";
+    if (pet.form==="SPROUT") return "Evolui no nível 2.";
+    if (pet.form==="PUP") return "Evolui no nível 3.";
+    if (pet.form==="ADEPT") return "Vira classe no nível 5 (depende de treinos).";
+    if (["BRUTE","ROGUE","MYSTIC","SENTINEL","DRIFTER"].includes(pet.form)) return "Finais no nível 15+ (muitos exigem item).";
+    return "Forma final alcançada.";
+  }
+
+  // ========= Inventário =========
+  function addItem(itemId, qty=1){
+    pet.inventory[itemId] = (pet.inventory[itemId] || 0) + qty;
+    const it = ITEMS[itemId];
+    log(`🎁 Achou: ${it.emoji} ${it.name} (x${qty})`);
+  }
+  function tryConsumeItem(itemId){
+    if ((pet.inventory[itemId]||0) <= 0) return false;
+    pet.inventory[itemId]--;
+    if (pet.inventory[itemId] <= 0) delete pet.inventory[itemId];
+    return true;
+  }
+  function maybeDropLoot(context){
+    let chance = 0.10;
+    if (pet.happiness >= 75) chance += 0.04;
+    if (Math.random() > chance) return;
+
+    const evoItems = ["SUN_STONE","ABYSS_SHARD","DRAGON_CORE","STORM_ORB","ICE_CRYSTAL","ARCANE_RUNE","GOLEM_HEART","TIDE_PEARL","VERDANT_SEED","ZEPHYR_FEATHER","EMBER_CORE","GAIA_RELIC","LUNAR_STONE"];
+    const healItems = ["POTION","SUPER_POTION"];
+    const roll = Math.random();
+    if (roll < 0.80) addItem(evoItems[Math.floor(Math.random()*evoItems.length)], 1);
+    else addItem(healItems[Math.floor(Math.random()*healItems.length)], 1);
+  }
+
+  // ========= Golpes =========
+  function learnMove(moveId){
+    if (pet.moves.includes(moveId)) return;
+    if (pet.moves.length < 4) {
+      pet.moves.push(moveId);
+      log(`📘 Aprendeu: ${MOVES[moveId].name}`);
+    } else {
+      const removed = pet.moves.shift();
+      pet.moves.push(moveId);
+      log(`📘 Aprendeu ${MOVES[moveId].name} e esqueceu ${MOVES[removed].name}`);
+    }
+  }
+  function checkLearnset(){
+    const ls = LEARNSETS[pet.form] || [];
+    for (const entry of ls) if (pet.level >= entry.lvl) learnMove(entry.move);
+  }
+
+  // ========= Evolução =========
+  function evolveTo(newForm){
+    pet.form = newForm;
+    applyIdentityFromForm(newForm);
+    pet.hpMax = Math.floor(55 + pet.level*4 + pet.end*2);
+    pet.hp = clamp(pet.hp + Math.floor(pet.hpMax*0.25), 1, pet.hpMax);
+
+    const f = FORMS[newForm];
+    log(`✨ Evolução: ${f.emoji} ${f.name} • ${pet.clazz} de ${pet.element}`);
+    checkLearnset();
+  }
+
+  function tryEvolve(){
+    if (!pet.alive) return false;
+    const rules = EVOLUTIONS[pet.form] || [];
+    const valid = rules.filter(r => {
+      if (!r.when()) return false;
+      if (r.usedItem) return pet.pendingItem === r.usedItem;
+      return true;
+    });
+    if (!valid.length) return false;
+    valid.sort((a,b)=>(b.priority||0)-(a.priority||0));
+    const chosen = valid[0];
+    evolveTo(chosen.to);
+    return true;
+  }
+
+  function useItemForEvolution(itemId){
+    if (!pet.alive || pet.sleeping) return;
+    if ((pet.inventory[itemId]||0) <= 0) return;
+
+    pet.pendingItem = itemId;
+
+    const rules = EVOLUTIONS[pet.form] || [];
+    const possible = rules.filter(r => r.usedItem === itemId);
+
+    for (const r of possible) {
+      if (r.extraItems && r.extraItems.length) {
+        const okExtras = r.extraItems.every(x => (pet.inventory[x]||0) > 0);
+        if (!okExtras) continue;
+      }
+      if (r.when && r.when()) {
+        evolveTo(r.to);
+        tryConsumeItem(itemId);
+        if (r.extraItems) r.extraItems.forEach(x => tryConsumeItem(x));
+        log(`🧪 Item(s) consumido(s) na evolução.`);
+        pet.pendingItem = null;
+        updateUI();
+        return;
+      }
+    }
+
+    const evolved = tryEvolve();
+    pet.pendingItem = null;
+
+    if (evolved) {
+      tryConsumeItem(itemId);
+      log(`🧪 Item consumido na evolução: ${ITEMS[itemId].emoji} ${ITEMS[itemId].name}`);
+    } else {
+      log(`❓ ${ITEMS[itemId].emoji} ${ITEMS[itemId].name} não teve efeito (forma/nível/condição).`);
+    }
+    updateUI();
+  }
+
+  // ========= XP / Level =========
+  function addXP(amount){
+    pet.xp += amount;
+    while (pet.xp >= pet.xpNeed) {
+      pet.xp -= pet.xpNeed;
+      pet.level++;
+      pet.xpNeed = Math.floor(10 + pet.level * 3);
+      log(`⭐ Subiu para o nível ${pet.level}!`);
+      pet.hpMax = Math.floor(55 + pet.level*4 + pet.end*2);
+      pet.hp = clamp(pet.hp + 6, 1, pet.hpMax);
+      checkLearnset();
+      tryEvolve();
+    }
+  }
+
+  // ========= Ações =========
+  function canAct(){ return pet.alive && !pet.sleeping; }
+
+  function feed(){
+    if (!canAct()) return;
+    pet.hunger = clamp(pet.hunger - 28, 0, 100);
+    pet.energy = clamp(pet.energy + 6, 0, 100);
+    pet.happiness = clamp(pet.happiness + 3, 0, 100);
+    pet.hp = clamp(pet.hp + 4, 1, pet.hpMax);
+    addXP(1);
+    log("🍎 Alimentou.");
+    updateUI();
+  }
+  function play(){
+    if (!canAct()) return;
+    pet.happiness = clamp(pet.happiness + 18, 0, 100);
+    pet.energy = clamp(pet.energy - 8, 0, 100);
+    pet.hunger = clamp(pet.hunger + 6, 0, 100);
+    pet.cleanliness = clamp(pet.cleanliness - 3, 0, 100);
+    addXP(2);
+    log("🎲 Brincou.");
+    updateUI();
+  }
+  function clean(){
+    if (!canAct()) return;
+    pet.cleanliness = clamp(pet.cleanliness + 30, 0, 100);
+    pet.happiness = clamp(pet.happiness + 4, 0, 100);
+    addXP(1);
+    log("🧼 Limpou.");
+    updateUI();
+  }
+  function toggleSleep(){
+    if (!pet.alive) return;
+    pet.sleeping = !pet.sleeping;
+    log(pet.sleeping ? "😴 Dormindo..." : "⏰ Acordou!");
+    updateUI();
+  }
+
+  function canTrain(){
+    if (!canAct()) return false;
+    if (pet.energy < 15) { log("Sem energia pra treinar. Dorme 😴"); return false; }
+    if (pet.hunger > 80) { log("Muita fome pra treinar. Alimenta 🍎"); return false; }
+    return true;
+  }
+
+  function train(kind){
+    if (!canTrain()) return;
+
+    pet.totalTrains++;
+    pet.trainCounts[kind]++;
+
+    if (pet.lastTrainKind === kind) pet.streak++;
+    else pet.streak = 1;
+    pet.lastTrainKind = kind;
+
+    pet.energy = clamp(pet.energy - 14, 0, 100);
+    pet.hunger = clamp(pet.hunger + 10, 0, 100);
+    pet.cleanliness = clamp(pet.cleanliness - 6, 0, 100);
+    pet.happiness = clamp(pet.happiness + 2, 0, 100);
+
+    const roll = () => (Math.random() < 0.25 ? 2 : 1);
+    if (kind === "str")   { pet.str += roll(); addXP(4); log("🏋️ Treino Força."); }
+    if (kind === "agi")   { pet.agi += roll(); addXP(4); log("🏹 Treino Precisão."); }
+    if (kind === "intel") { pet.intel += roll(); addXP(4); log("📚 Treino Magia."); }
+    if (kind === "end")   { pet.end += roll(); addXP(4); log("🛡️ Treino Defesa."); }
+
+    maybeDropLoot(kind);
+    tryEvolve();
+    updateUI();
+  }
+
+  // ========= Batalha (Turnos) =========
+  const battle = { active:false, turn:"player", enemy:null, log:[] };
+
+  function enemyNameByElement(el){
+    const names = {
+      Fogo:["Salamandra","Cão Ígneo","Imp"],
+      Água:["Serpente Marinha","Lodo Azul","Tritão"],
+      Terra:["Golem Rústico","Escaravelho","Minotauro"],
+      Ar:["Harpy","Espírito do Vento","Morcego"],
+      Raio:["Drake Elétrico","Wisp","Aranha Trovejante"],
+      Gelo:["Lobo de Gelo","Yeti","Fada Invernal"],
+      Natureza:["Treant","Vinha Viva","Javali Verde"],
+      Luz:["Anjo Menor","Sentinela","Orbe Luminoso"],
+      Sombra:["Sombra Viva","Morcego Negro","Cultista"],
+      Arcano:["Constructo","Olho Arcano","Eco Mágico"],
+      Dragão:["Draconato","Filhote de Dragão","Escama Antiga"],
+    };
+    const pool = names[el] || ["Monstro"];
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function spawnEnemy(){
+    const el = ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)];
+    const lvl = Math.max(1, pet.level + (Math.random()<0.55 ? 0 : 1));
+    const hpMax = Math.floor(42 + lvl*5 + Math.random()*10);
+    return { name: enemyNameByElement(el), element: el, level: lvl, hpMax, hp: hpMax, atk: Math.floor(8 + lvl*2.1), def: Math.floor(6 + lvl*1.6) };
+  }
+  function startBattle(){
+    if (!pet.alive) return;
+    if (battle.active) return;
+    battle.active = true;
+    battle.turn = "player";
+    battle.enemy = spawnEnemy();
+    battle.log = [`Um ${battle.enemy.name} apareceu! (${battle.enemy.element} Nv.${battle.enemy.level})`];
+    log(`⚔️ Batalha contra ${battle.enemy.name} (${battle.enemy.element})`);
+    updateBattleUI();
+  }
+  function endBattle(victory){
+    const e = battle.enemy;
+    battle.active = false;
+
+    if (victory && e) {
+      const xp = Math.floor(10 + e.level*3);
+      addXP(xp);
+      battle.log.unshift(`Vitória! +${xp} XP`);
+      log(`🏆 Vitória! +${xp} XP`);
+      if (Math.random() < 0.60) maybeDropLoot("battle");
+      if (Math.random() < 0.25) addItem("POTION", 1);
+    } else log("💨 Saiu da batalha.");
+
+    battle.enemy = null;
+    updateBattleUI();
+    updateUI();
+  }
+  function calcDamageWithMove(move, enemy){
+    const base = move.power || 14;
+    const stab = (move.element === pet.element) ? 1.15 : 1.0;
+    const effMul = eff(move.element, enemy.element);
+    const classMul = (move.clazz && move.clazz !== pet.clazz) ? 0.90 : 1.0;
+    const statMul = 1 + pet.level*0.03;
+
+    let statAtk = 0;
+    if (move.clazz === "Arqueiro") statAtk = pet.agi*0.8;
+    else if (move.clazz === "Mago" || move.clazz === "Necromante") statAtk = pet.intel*0.85;
+    else if (move.clazz === "Guardião") statAtk = pet.end*0.65;
+    else statAtk = pet.str*0.8;
+
+    const raw = (base * stab * effMul * classMul * statMul) + statAtk - (enemy.def*0.55);
+    return { dmg: Math.max(3, Math.floor(raw)), effMul };
+  }
+  function enemyDamage(enemy){
+    const stab = 1.05;
+    const effMul = eff(enemy.element, pet.element);
+    let raw = (enemy.atk*2.25 * stab * effMul) - (pet.end*0.75);
+
+    if (pet.guardNext > 0) { raw *= (1 - pet.guardNext); pet.guardNext = 0; }
+    return Math.max(3, Math.floor(raw));
+  }
+  function playerAttackBasic(){
+    if (!battle.active || battle.turn !== "player") return;
+    const e = battle.enemy;
+    const dmg = Math.max(4, Math.floor((10 + pet.level*1.25 + pet.str*0.75) - e.def*0.45));
+    e.hp = clamp(e.hp - dmg, 0, e.hpMax);
+    battle.log.unshift(`Você atacou e causou ${dmg} de dano.`);
+    if (e.hp <= 0) return endBattle(true);
+    battle.turn = "enemy";
+    setTimeout(enemyTurn, 280);
+    updateBattleUI();
+  }
+  function playerUseSelectedMove(){
+    if (!battle.active || battle.turn !== "player") return;
+    if (!pet.moves.length) { battle.log.unshift("Você não tem golpes."); return updateBattleUI(); }
+
+    const moveId = $("moveSelect").value;
+    const move = MOVES[moveId];
+    if (!move) { battle.log.unshift("Escolha um golpe."); return updateBattleUI(); }
+    if (pet.energy < move.cost) { battle.log.unshift("Sem energia para usar esse golpe."); return updateBattleUI(); }
+
+    pet.energy = clamp(pet.energy - move.cost, 0, 100);
+    pet.hunger = clamp(pet.hunger + Math.ceil(move.cost*0.4), 0, 100);
+
+    const e = battle.enemy;
+
+    if (moveId === "GUARD_STANCE") {
+      pet.guardNext = 0.45;
+      battle.log.unshift("Postura defensiva (reduz o próximo ataque).");
+      battle.turn="enemy"; setTimeout(enemyTurn, 280);
+      updateBattleUI(); updateUI(); return;
+    }
+    if (["SHELLWALL","HOLY_WARD","ABYSS_BULWARK","ICE_WALL","STORM_SHIELD"].includes(moveId)) {
+      pet.guardNext = 0.65;
+      battle.log.unshift(`${move.name} (reduz MUITO o próximo ataque).`);
+      battle.turn="enemy"; setTimeout(enemyTurn, 280);
+      updateBattleUI(); updateUI(); return;
+    }
+
+    const { dmg, effMul } = calcDamageWithMove(move, e);
+    e.hp = clamp(e.hp - dmg, 0, e.hpMax);
+
+    const msgEff = effMul > 1 ? " (super efetivo!)" : (effMul < 1 ? " (pouco efetivo…)" : "");
+    battle.log.unshift(`Você usou ${move.name} e causou ${dmg}.${msgEff}`);
+
+    if (moveId === "ABYSS_DRAIN") {
+      pet.energy = clamp(pet.energy - 3, 0, 100);
+      pet.hp = clamp(pet.hp + Math.floor(dmg*0.18), 1, pet.hpMax);
+      battle.log.unshift("O dreno recuperou um pouco do seu HP, mas cansou.");
+    }
+
+    addXP(Math.max(2, Math.floor((move.power||18)/10)));
+
+    if (e.hp <= 0) return endBattle(true);
+    battle.turn = "enemy";
+    setTimeout(enemyTurn, 280);
+    updateBattleUI();
+    updateUI();
+  }
+  function playerUseSelectedItem(){
+    if (!battle.active || battle.turn !== "player") return;
+    const itemId = $("itemSelect").value;
+    if (!itemId) { battle.log.unshift("Escolha um item."); return updateBattleUI(); }
+    if ((pet.inventory[itemId]||0) <= 0) { battle.log.unshift("Você não tem esse item."); return updateBattleUI(); }
+    const it = ITEMS[itemId];
+    if (it.type !== "heal") { battle.log.unshift("Item de evolução só pode ser usado fora da batalha."); return updateBattleUI(); }
+    tryConsumeItem(itemId);
+    pet.hp = clamp(pet.hp + it.heal, 1, pet.hpMax);
+    battle.log.unshift(`Você usou ${it.emoji} ${it.name} e curou ${it.heal} HP.`);
+    battle.turn = "enemy";
+    setTimeout(enemyTurn, 280);
+    updateBattleUI();
+    updateUI();
+  }
+  function enemyTurn(){
+    if (!battle.active) return;
+    const e = battle.enemy;
+    const dmg = enemyDamage(e);
+    pet.hp = clamp(pet.hp - dmg, 0, pet.hpMax);
+    battle.log.unshift(`${e.name} atacou e causou ${dmg} de dano.`);
+    if (pet.hp <= 0) { battle.log.unshift("Você foi derrotado! (recupera com dormir/alimentar)"); pet.hp = 1; return endBattle(false); }
+    battle.turn = "player";
+    updateBattleUI();
+    updateUI();
+  }
+
+  // ========= UI: inventário / golpes / selects =========
+  const invEl = $("inventory");
+  const movesEl = $("moves");
+
+  function updateInventoryUI(){
+    const ids = Object.keys(ITEMS);
+    const entries = ids.map(id => {
+      const count = pet.inventory[id] || 0;
+      if (count <= 0) return null;
+      const it = ITEMS[id];
+      const btnText = it.type === "evo" ? "Evoluir" : "Usar";
+      return `
+        <div class="listItem">
+          <div class="left">
+            <div class="name">${it.emoji} ${it.name} <span class="tag">x${count}</span></div>
+            <div class="desc">${it.desc}</div>
+          </div>
+          <button class="mini" data-item="${id}">${btnText}</button>
+        </div>`;
+    }).filter(Boolean).join("");
+
+    invEl.innerHTML = entries || `<div class="muted">Sem itens. Treine e lute para achar itens.</div>`;
+  }
+
+  function updateMovesUI(){
+    if (!pet.moves.length) { movesEl.innerHTML = `<div class="muted">Sem golpes ainda. Suba de nível para aprender.</div>`; return; }
+    movesEl.innerHTML = pet.moves.map(id => {
+      const m = MOVES[id];
+      const cls = m.clazz ? m.clazz : "Qualquer";
+      return `
+        <div class="listItem">
+          <div class="left">
+            <div class="name">⚔️ ${m.name} <span class="tag">${m.element}</span> <span class="tag">${cls}</span> <span class="tag">Custo ${m.cost}</span></div>
+            <div class="desc">${m.desc} ${m.power? `• Poder ${m.power}`:""}</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function updateMoveSelect(){
+    const sel = $("moveSelect");
+    if (!pet.moves.length) { sel.innerHTML = `<option value="">(sem golpes)</option>`; return; }
+    sel.innerHTML = pet.moves.map(id => `<option value="${id}">${MOVES[id].name} • ${MOVES[id].element}</option>`).join("");
+  }
+
+  function updateItemSelect(){
+    const sel = $("itemSelect");
+    const ids = Object.keys(pet.inventory).filter(id => (pet.inventory[id]||0) > 0 && ITEMS[id] && ITEMS[id].type === "heal");
+    if (!ids.length) { sel.innerHTML = `<option value="">(sem itens de cura)</option>`; return; }
+    sel.innerHTML = ids.map(id => `<option value="${id}">${ITEMS[id].name} x${pet.inventory[id]}</option>`).join("");
+  }
+
+  invEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-item]");
+    if (!btn) return;
+    const itemId = btn.dataset.item;
+    const it = ITEMS[itemId];
+
+    if (battle.active) { log("⚠️ Use itens de cura na batalha. Evolução não funciona em combate."); return; }
+
+    if (it.type === "heal") {
+      if (!tryConsumeItem(itemId)) return;
+      pet.hp = clamp(pet.hp + it.heal, 1, pet.hpMax);
+      log(`🧪 Usou ${it.emoji} ${it.name} e curou ${it.heal} HP.`);
+      updateUI();
+      return;
+    }
+    if (it.type === "evo") { useItemForEvolution(itemId); return; }
+  });
+
+  // ========= Battle UI =========
+  const battlePanel = $("battlePanel");
+  const battleState = $("battleState");
+  function updateBattleUI(){
+    const active = battle.active && battle.enemy;
+
+    $("attackBtn").disabled = !active || battle.turn !== "player";
+    $("moveBtn").disabled   = !active || battle.turn !== "player";
+    $("itemBtn").disabled   = !active || battle.turn !== "player";
+    $("runBtn").disabled    = !active;
+
+    battleState.textContent = active ? (battle.turn === "player" ? "Seu turno" : "Turno do inimigo") : "Fora de combate";
+
+    if (!active) { battlePanel.innerHTML = `<div class="muted">Clique em “Procurar Inimigo” para começar.</div>`; return; }
+
+    const e = battle.enemy;
+    const lines = battle.log.slice(0, 7).map(x=>`<div class="desc">${x}</div>`).join("");
+    battlePanel.innerHTML = `
+      <div class="listItem">
+        <div class="left">
+          <div class="name">🧡 Você • Nv.${pet.level} <span class="tag">${pet.clazz}</span> <span class="tag">${pet.element}</span></div>
+          <div class="desc">HP: ${pet.hp}/${pet.hpMax} • Energia: ${pet.energy} • Fome: ${pet.hunger}</div>
+        </div>
+      </div>
+      <div class="listItem">
+        <div class="left">
+          <div class="name">👾 ${e.name} • Nv.${e.level} <span class="tag">${e.element}</span></div>
+          <div class="desc">HP: ${e.hp}/${e.hpMax}</div>
+        </div>
+      </div>
+      <div class="listItem">
+        <div class="left">
+          <div class="name">📜 Log</div>
+          ${lines}
+        </div>
+      </div>
+    `;
+  }
+
+  // ========= Tree Modal =========
+  const treeBack = $("treeModalBack");
+  const treeContent = $("treeContent");
+
+  function formLabel(formId){
+    const f = FORMS[formId] || { name: formId, emoji:"❔" };
+    return `${f.emoji} ${f.name}`;
+  }
+  function itemLabel(itemId){
+    const it = ITEMS[itemId];
+    return it ? `${it.emoji} ${it.name}` : itemId;
+  }
+
+  function buildTreeData(){
+    const nodes = Object.keys(EVOLUTIONS).map(from => {
+      const children = (EVOLUTIONS[from] || []).map(r => ({
+        to: r.to,
+        item: r.usedItem || null,
+        extraItems: r.extraItems || null,
+        reqText: r.reqText || "",
+      }));
+      return { from, children };
+    });
+
+    const orderRank = (formId) => {
+      const rt = (FORMS[formId] && FORMS[formId].route) || "Z";
+      if (rt === "Base") return 0;
+      if (rt === "Classe") return 1;
+      return 2;
+    };
+    nodes.sort((a,b)=> orderRank(a.from) - orderRank(b.from));
+    return nodes;
+  }
+
+  function renderTree(focusForm=null){
+    const nodes = buildTreeData();
+    const filtered = focusForm
+      ? nodes.filter(n => n.from === focusForm || n.children.some(c => c.to === focusForm))
+      : nodes;
+
+    treeContent.innerHTML = filtered.map(n => {
+      const childrenHtml = n.children.map(c => {
+        const reqParts = [];
+        if (c.reqText) reqParts.push(c.reqText);
+        if (c.item) reqParts.push(`Item: ${itemLabel(c.item)}`);
+        if (c.extraItems && c.extraItems.length) reqParts.push(`Extra: ${c.extraItems.map(itemLabel).join(" + ")}`);
+        const req = reqParts.join(" • ");
+
+        return `
+          <div class="child">
+            <div class="line1">
+              <div><b>➡️ ${formLabel(c.to)}</b></div>
+              ${c.item ? `<span class="tag">${itemLabel(c.item)}</span>` : `<span class="tag">Sem item</span>`}
+            </div>
+            <div class="req">${req || "Requisitos: (ver código)"}</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="treeNode">
+          <div class="nodeTitle">
+            <b>${formLabel(n.from)}</b>
+            <span class="tag">${(FORMS[n.from] && FORMS[n.from].route) ? FORMS[n.from].route : "—"}</span>
+          </div>
+          <div class="children">${childrenHtml || `<div class="muted">Sem evoluções a partir daqui.</div>`}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openTree(focusCurrent=false){
+    const focus = focusCurrent ? pet.form : null;
+    renderTree(focus);
+    treeBack.classList.add("show");
+  }
+  function closeTree(){ treeBack.classList.remove("show"); }
+
+  $("treeCloseBtn").onclick = closeTree;
+  $("treeFocusBtn").onclick = () => openTree(true);
+  treeBack.addEventListener("click", (e)=>{ if (e.target === treeBack) closeTree(); });
+  document.addEventListener("keydown", (e)=>{ if (e.key === "Escape" && treeBack.classList.contains("show")) closeTree(); });
+
+  // ========= UI Update =========
+  function updateUI(){
+    const f = formData();
+
+    $("petEmoji").textContent = f.emoji;
+    $("petForm").textContent = f.name;
+
+    $("petNameTag").textContent = `Nome: ${pet.name}`;
+    $("petAgeTag").textContent  = `Idade: ${pet.days}d`;
+    $("petMoodTag").textContent = `Humor: ${moodEmoji()}`;
+    $("petIdTag").textContent   = `Classe/Elemento: ${pet.clazz} de ${pet.element}`;
+
+    setBar("hpBar", (pet.hp/pet.hpMax)*100);
+    setBar("hungerBar", 100 - pet.hunger);
+    setBar("energyBar", pet.energy);
+    setBar("happyBar", pet.happiness);
+    setBar("cleanBar", pet.cleanliness);
+
+    $("hpTxt").textContent = `${pet.hp}/${pet.hpMax}`;
+    $("hungerTxt").textContent = `${pet.hunger}/100`;
+    $("energyTxt").textContent = `${pet.energy}/100`;
+    $("happyTxt").textContent  = `${pet.happiness}/100`;
+    $("cleanTxt").textContent  = `${pet.cleanliness}/100`;
+
+    $("strTxt").textContent = pet.str;
+    $("agiTxt").textContent = pet.agi;
+    $("intTxt").textContent = pet.intel;
+    $("endTxt").textContent = pet.end;
+
+    $("lvlTxt").textContent = pet.level;
+    $("xpTxt").textContent  = `${pet.xp}/${pet.xpNeed}`;
+
+    $("clockTag").textContent = `⏱️ ${fmtTime(pet.minutes)}`;
+    $("evoHint").textContent = evolutionHint();
+
+    const disabled = !pet.alive;
+    const actionIds = ["feedBtn","playBtn","cleanBtn","trainStrBtn","trainAgiBtn","trainIntBtn","trainEndBtn"];
+    actionIds.forEach(id => $(id).disabled = disabled || pet.sleeping || battle.active);
+    $("sleepBtn").textContent = pet.sleeping ? "⏰ Acordar" : "😴 Dormir";
+    $("sleepBtn").disabled = disabled || battle.active;
+
+    updateInventoryUI();
+    updateMovesUI();
+    updateMoveSelect();
+    updateItemSelect();
+    updateBattleUI();
+  }
+
+  // ========= Ticks =========
+  const tickMsBase = 900;
+  let tickHandle = null;
+  function tick(){
+    if (!gameScreen.classList.contains("active")) return;
+    if (!pet.alive) return;
+
+    pet.minutes += 1;
+
+    if (pet.minutes % 1440 === 0) {
+      pet.days++;
+      log(`📅 Passou 1 dia. Idade: ${pet.days}d`);
+      if (Math.random() < 0.40) maybeDropLoot("day");
+      tryEvolve();
+    }
+
+    pet.hunger = clamp(pet.hunger + (pet.sleeping ? 0.5 : 0.9), 0, 100);
+    pet.cleanliness = clamp(pet.cleanliness - (pet.sleeping ? 0.2 : 0.35), 0, 100);
+
+    if (pet.sleeping) {
+      pet.energy = clamp(pet.energy + 1.8, 0, 100);
+      pet.happiness = clamp(pet.happiness + 0.15, 0, 100);
+      pet.hp = clamp(pet.hp + 1, 1, pet.hpMax);
+    } else {
+      pet.energy = clamp(pet.energy - 0.55, 0, 100);
+
+      let penalty = 0;
+      if (pet.hunger > 70) penalty += 0.45;
+      if (pet.energy < 20) penalty += 0.35;
+      if (pet.cleanliness < 25) penalty += 0.30;
+      pet.happiness = clamp(pet.happiness - penalty, 0, 100);
+
+      if (pet.happiness > 60) pet.hp = clamp(pet.hp + 0.2, 1, pet.hpMax);
+    }
+
+    if (pet.hunger >= 100 || pet.energy <= 0) {
+      pet.alive = false;
+      pet.sleeping = false;
+      log("💀 Seu bichinho não aguentou (fome/energia). Crie um novo jogo no menu.");
+    }
+
+    tryEvolve(); // garante que OVO->BROTO em 1 minuto aconteça mesmo sem upar
+    updateUI();
+  }
+  function startTickLoop(){
+    if (tickHandle) return;
+    tickHandle = setInterval(() => { for(let i=0;i<speed;i++) tick(); }, tickMsBase);
+  }
+
+  // ========= Save actions =========
+  function saveCurrent(){
+    if (!activeSlotId) return saveAs();
+    updateSlot(activeSlotId, pet, `Gravação • ${pet.name}`);
+    log("💾 Salvo na gravação atual.");
+  }
+  function saveAs(){
+    const name = prompt("Nome da gravação:", `Gravação • ${pet.name}`) || "";
+    const slot = createSlot(pet, name.trim() || `Gravação • ${pet.name}`);
+    activeSlotId = slot.id;
+    setActiveSlot(activeSlotId);
+    log("📌 Salvo como nova gravação.");
+  }
+  function deleteCurrentSave(){
+    if (!activeSlotId) return;
+    const ok = confirm("Apagar esta gravação? (não dá pra desfazer)");
+    if (!ok) return;
+    deleteSlot(activeSlotId);
+    activeSlotId = null;
+    log("🗑️ Gravação apagada.");
+    showMenu();
+  }
+
+  // ========= Menu rendering =========
+  const slotsList = $("slotsList");
+  const slotsMeta = $("slotsMeta");
+
+  function slotSummary(slot){
+    const d = slot.data || {};
+    const f = FORMS[d.form] || { name: d.form || "?", emoji:"❔" };
+    const clazz = d.clazz || "?";
+    const el = d.element || "?";
+    const lvl = d.level ?? "?";
+    const age = d.days ?? "?";
+    const time = (typeof d.minutes === "number") ? fmtTime(d.minutes) : "??:??";
+    const hp = (d.hp && d.hpMax) ? `${Math.floor(d.hp)}/${d.hpMax}` : "-";
+    return `${f.emoji} ${f.name} • Nv.${lvl} • ${clazz} de ${el} • ${age}d • ⏱️${time} • HP ${hp}`;
+  }
+
+  function renderSlots(){
+    const slots = listSlots();
+    slotsMeta.textContent = `${slots.length} gravação(ões)`;
+
+    const active = getActiveSlotId();
+
+    if (!slots.length) {
+      slotsList.innerHTML = `<div class="muted">Nenhuma gravação ainda. Clique em “Novo Jogo”.</div>`;
+      return;
+    }
+
+    slotsList.innerHTML = slots.map(slot => {
+      const isActive = active && slot.id === active;
+      const when = new Date(slot.updatedAt || slot.createdAt || Date.now()).toLocaleString("pt-BR");
+      return `
+        <div class="listItem">
+          <div class="left">
+            <div class="name">${isActive ? "⭐ " : ""}${slot.name}</div>
+            <div class="desc">${slotSummary(slot)}</div>
+            <div class="desc">Atualizado: ${when}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="mini ok" data-action="load" data-id="${slot.id}">Carregar</button>
+            <button class="mini ghost" data-action="export" data-id="${slot.id}">Exportar</button>
+            <button class="mini danger" data-action="delete" data-id="${slot.id}">Apagar</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  slotsList.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+
+    if (action === "load") {
+      const slot = safeJsonParse(localStorage.getItem(slotKey(id)));
+      if (!slot || !slot.data) return;
+      activeSlotId = id;
+      setActiveSlot(activeSlotId);
+      pet = deepMerge(defaultPet(), slot.data);
+      applyIdentityFromForm(pet.form);
+
+      battle.active = false; battle.turn = "player"; battle.enemy = null; battle.log = [];
+      logEl.innerHTML = "";
+      log(`📂 Carregou: ${slot.name}`);
+      showGame();
+      return;
+    }
+
+    if (action === "delete") {
+      const ok = confirm("Apagar esta gravação? (não dá pra desfazer)");
+      if (!ok) return;
+      deleteSlot(id);
+      renderSlots();
+      return;
+    }
+
+    if (action === "export") {
+      const slot = safeJsonParse(localStorage.getItem(slotKey(id)));
+      if (!slot) return;
+      const json = JSON.stringify(slot, null, 2);
+      prompt("Copie o JSON abaixo:", json);
+      return;
+    }
+  });
+
+  // ========= Import / Export All =========
+  function exportAll(){
+    const slots = listSlots();
+    const pack = { version: 2, exportedAt: Date.now(), slots };
+    const json = JSON.stringify(pack, null, 2);
+    prompt("Copie o JSON (todas as gravações):", json);
+  }
+  function importJson(){
+    const txt = prompt("Cole o JSON para importar:");
+    if (!txt) return;
+    const obj = safeJsonParse(txt);
+    if (!obj) return alert("JSON inválido.");
+
+    if (obj.slots && Array.isArray(obj.slots)) {
+      let count = 0;
+      for (const slot of obj.slots) {
+        if (!slot || !slot.data) continue;
+        createSlot(deepMerge(defaultPet(), slot.data), slot.name || "Importado");
+        count++;
+      }
+      alert(`Importadas ${count} gravações.`);
+      renderSlots();
+      return;
+    }
+
+    if (obj.data) {
+      createSlot(deepMerge(defaultPet(), obj.data), obj.name || "Importado");
+      alert("Gravação importada.");
+      renderSlots();
+      return;
+    }
+
+    if (obj.form || obj.level || obj.minutes != null) {
+      createSlot(deepMerge(defaultPet(), obj), `Importado • ${obj.name || "Sem nome"}`);
+      alert("Gravação importada (dados do pet).");
+      renderSlots();
+      return;
+    }
+
+    alert("Formato não reconhecido.");
+  }
+  function wipeAll(){
+    const ok = confirm("Apagar TODAS as gravações? (não dá pra desfazer)");
+    if (!ok) return;
+    const slots = listSlots();
+    for (const s of slots) localStorage.removeItem(slotKey(s.id));
+    saveIndex([]);
+    localStorage.removeItem(STORAGE.ACTIVE_KEY);
+    renderSlots();
+  }
+
+  // ========= Boot =========
+  function setSpeedLabel(){ $("speedBtn").textContent = `⚡ Velocidade: x${speed}`; }
+
+  $("newGameBtn").onclick = () => {
+    const base = defaultPet();
+    applyIdentityFromForm(base.form);
+    const slotName = prompt("Nome da gravação:", "Nova gravação") || "Nova gravação";
+    const slot = createSlot(base, slotName.trim() || "Nova gravação");
+    activeSlotId = slot.id;
+    setActiveSlot(activeSlotId);
+
+    pet = deepMerge(defaultPet(), slot.data);
+    applyIdentityFromForm(pet.form);
+
+    battle.active = false; battle.turn = "player"; battle.enemy = null; battle.log = [];
+    logEl.innerHTML = "";
+    log(`✨ Novo jogo: ${slot.name}`);
+    showGame();
+  };
+
+  $("openTreeFromMenuBtn").onclick = () => openTree(false);
+  $("openTreeFromGameBtn").onclick = () => openTree(false);
+
+  $("importBtn").onclick = importJson;
+  $("exportAllBtn").onclick = exportAll;
+  $("wipeAllBtn").onclick = wipeAll;
+
+  $("backToMenuBtn").onclick = () => {
+    const ok = confirm("Voltar ao menu? (Recomendado salvar antes)");
+    if (!ok) return;
+    showMenu();
+  };
+
+  $("saveBtn").onclick = saveCurrent;
+  $("saveAsBtn").onclick = saveAs;
+  $("deleteSaveBtn").onclick = deleteCurrentSave;
+
+  $("feedBtn").onclick = feed;
+  $("sleepBtn").onclick = toggleSleep;
+  $("playBtn").onclick = play;
+  $("cleanBtn").onclick = clean;
+
+  $("trainStrBtn").onclick = () => train("str");
+  $("trainAgiBtn").onclick = () => train("agi");
+  $("trainIntBtn").onclick = () => train("intel");
+  $("trainEndBtn").onclick = () => train("end");
+
+  $("speedBtn").onclick = () => {
+    speed = (speed === 1) ? 2 : (speed === 2) ? 4 : 1;
+    setSpeedLabel();
+    log(`⚡ Velocidade: x${speed}`);
+  };
+
+  $("nameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const v = e.target.value.trim();
+      if (v) {
+        pet.name = v;
+        e.target.value = "";
+        log(`📛 Nome definido: ${pet.name}`);
+        updateUI();
+      }
+    }
+  });
+
+  $("startBattleBtn").onclick = startBattle;
+  $("attackBtn").onclick = playerAttackBasic;
+  $("moveBtn").onclick = playerUseSelectedMove;
+  $("itemBtn").onclick = playerUseSelectedItem;
+  $("runBtn").onclick = () => endBattle(false);
+
+  // start
+  setSpeedLabel();
+  startTickLoop();
+  renderSlots();
+
+})();
+</script>
+</body>
+</html>
